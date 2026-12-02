@@ -1,0 +1,205 @@
+generator client {
+  provider = "prisma-client-js"
+}
+datasource db {
+  provider = "postgresql"
+}
+enum Role {
+  ADMIN
+  GM
+}
+model User {
+  id       String @id @default(cuid())
+  email    String @unique
+  password String
+  role     Role @default(GM)
+  logins   Login[]
+  memberships Membership[]
+}
+model Login {
+  hash      String @id
+  userId    String
+  user      User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  expiresAt DateTime
+  @@index([expiresAt])
+}
+model Campaign {
+  id           String @id @default(cuid())
+  name         String
+  demo         Boolean @default(false)
+  memberships  Membership[]
+  quizzes      Quiz[]
+  integration  Integration?
+  sessions     QuizSession[]
+  players      Player[]
+  teams        Team[]
+  jobs         GenerationJob[]
+  audits       Audit[]
+  settings     Setting?
+}
+model Membership {
+  userId     String
+  campaignId String
+  user       User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  campaign   Campaign @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+  @@id([userId, campaignId])
+  @@index([campaignId])
+}
+model Integration {
+  id          String @id @default(cuid())
+  campaignId  String @unique
+  campaign    Campaign @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+  roll20Id    String @unique
+  lastSeen    DateTime?
+  activeSessionId String?
+  tokens      IntegrationToken[]
+  commands    IntegrationCommand[]
+}
+model IntegrationToken {
+  id            String @id @default(cuid())
+  integrationId String
+  integration   Integration @relation(fields: [integrationId], references: [id], onDelete: Cascade)
+  hash          String @unique
+  createdAt     DateTime @default(now())
+  revokedAt     DateTime?
+  @@index([integrationId])
+}
+model Quiz {
+  id          String @id @default(cuid())
+  campaignId  String
+  campaign    Campaign @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+  draft       Json
+  updatedAt   DateTime @updatedAt
+  archived    Boolean @default(false)
+  versions    QuizVersion[]
+  @@index([campaignId, archived, updatedAt])
+}
+model QuizVersion {
+  id          String @id @default(cuid())
+  quizId      String
+  quiz        Quiz @relation(fields: [quizId], references: [id], onDelete: Restrict)
+  publishedAt DateTime @default(now())
+  data        Json
+  questions   Question[]
+  sessions    QuizSession[]
+  @@index([quizId, publishedAt])
+}
+model Question {
+  id        String @id @default(cuid())
+  versionId String
+  version   QuizVersion @relation(fields: [versionId], references: [id], onDelete: Cascade)
+  key       String
+  position  Int
+  data      Json
+  options   AnswerOption[]
+  @@unique([versionId, key])
+  @@unique([versionId, position])
+}
+model AnswerOption {
+  questionId String
+  question   Question @relation(fields: [questionId], references: [id], onDelete: Cascade)
+  letter     String
+  text       String
+  correct    Boolean
+  @@id([questionId, letter])
+}
+model QuizSession {
+  id          String @id @default(cuid())
+  campaignId  String
+  campaign    Campaign @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+  externalId  String
+  versionId   String?
+  version     QuizVersion? @relation(fields: [versionId], references: [id], onDelete: Restrict)
+  phase       String
+  sequence    Int
+  startedAt   DateTime
+  endedAt     DateTime?
+  snapshot    Json
+  scores      SessionScore[]
+  answers     PlayerAnswer[]
+  events      IntegrationEvent[]
+  @@unique([campaignId, externalId])
+  @@index([campaignId, phase, startedAt])
+}
+model Player {
+  id          String @id @default(cuid())
+  campaignId  String
+  campaign    Campaign @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+  roll20Id    String
+  name        String
+  scores      SessionScore[]
+  answers     PlayerAnswer[]
+  @@unique([campaignId, roll20Id])
+}
+model Team {
+  id          String @id @default(cuid())
+  campaignId  String
+  campaign    Campaign @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+  name        String
+  scores      SessionScore[]
+  @@unique([campaignId, name])
+}
+model PlayerAnswer {
+  sessionId  String
+  session    QuizSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  playerId   String
+  player     Player @relation(fields: [playerId], references: [id], onDelete: Cascade)
+  questionId String
+  choice     String
+  at         DateTime
+  elapsedMs  Int
+  @@id([sessionId, playerId, questionId])
+  @@index([playerId])
+}
+model SessionScore {
+  sessionId String
+  session   QuizSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  playerId  String
+  player    Player @relation(fields: [playerId], references: [id], onDelete: Cascade)
+  teamId    String?
+  team      Team? @relation(fields: [teamId], references: [id], onDelete: SetNull)
+  points    Int
+  data      Json
+  @@id([sessionId, playerId])
+  @@index([playerId])
+}
+model GenerationJob {
+  id          String @id @default(cuid())
+  campaignId  String
+  campaign    Campaign @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+  topic       String
+  status      String
+  createdAt   DateTime @default(now())
+  @@index([campaignId, createdAt])
+}
+model IntegrationEvent {
+  sessionId String
+  session   QuizSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  sequence  Int
+  timestamp DateTime @default(now())
+  @@id([sessionId, sequence])
+}
+model IntegrationCommand {
+  id            String @id @default(cuid())
+  integrationId String
+  integration   Integration @relation(fields: [integrationId], references: [id], onDelete: Cascade)
+  payload       Json
+  expectedSessionId String?
+  status        String @default("queued")
+  createdAt     DateTime @default(now())
+  @@index([integrationId, status, createdAt])
+}
+model Audit {
+  id          String @id @default(cuid())
+  campaignId  String
+  campaign    Campaign @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+  actor       String
+  action      String
+  createdAt   DateTime @default(now())
+  @@index([campaignId, createdAt])
+}
+model Setting {
+  campaignId String @id
+  campaign   Campaign @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+  data       Json
+}

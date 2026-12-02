@@ -1,0 +1,11 @@
+{
+  "manifest_version": 3,
+  "name": "PopQuiz for Roll20",
+  "description": "GM-only quiz synchronization through Roll20's chat interface.",
+  "version": "1.0.0",
+  "permissions": ["storage"],
+  "optional_host_permissions": ["https://*/*", "http://localhost/*", "http://127.0.0.1/*"],
+  "content_scripts": [{"matches": ["https://app.roll20.net/editor/*"], "js": ["content.js"], "run_at": "document_idle"}],
+  "background": {"service_worker": "background.js"},
+  "action": {"default_popup": "popup.html"}
+}

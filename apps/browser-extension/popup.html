@@ -1,0 +1,13 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><title>PopQuiz bridge</title>
+<link rel="stylesheet" href="popup.css">
+<form id="settings">
+  <h1>PopQuiz bridge</h1>
+  <label>PopQuiz server URL<input id="server" type="url" required placeholder="https://quiz.example.com"></label>
+  <label>Integration token<input id="token" type="password" pattern="[A-Za-z0-9_-]{43}" required></label>
+  <label class="check"><input id="enabled" type="checkbox"> Enable chat synchronization</label>
+  <button type="submit">Save connection</button>
+  <p id="status" role="status">Open a Roll20 game as GM with text chat visible.</p>
+</form>
+<script src="popup.js"></script>
+</html>
