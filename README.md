@@ -2,24 +2,28 @@
 
 Build quizzes on your computer, then run them in Roll20. Players click **A**, **B**, **C**, or **D** in regular Roll20 chat. Only the Game Master (GM) needs to set anything up.
 
+[Requirements](#what-you-need) · [Install on your computer](#install-on-your-computer) · [Set up Roll20](#5-install-popquiz-in-your-roll20-game) · [Run a quiz](#6-run-your-first-quiz) · [Chrome extension](#optional-chrome-extension) · [Troubleshooting](#if-you-get-stuck)
+
 ## What you need
 
 | You need | What it does |
 | --- | --- |
 | A Windows PC or Mac with internet access | Runs the PopQuiz dashboard. You also need a web browser for the dashboard and Roll20. |
 | [Docker Desktop](https://docs.docker.com/get-docker/desktop/) | Starts the dashboard and its database together. The database remembers your quizzes and scores. |
-| The PopQuiz project folder | Contains `docker-compose.yml`, `.env.example`, and the `roll20` folder. If you received a ZIP file, extract it first. |
+| The PopQuiz project folder | Click **Code → Download ZIP** on GitHub and extract it. Open the folder containing `docker-compose.yml`. |
 | A Roll20 game with Mod Scripts access | Lets the game run PopQuiz. The game creator needs a subscription that includes Mods, such as Pro or Elite, and you need GM access to run the quiz. [Roll20’s Mod Scripts guide](https://help.roll20.net/hc/en-us/articles/360037256714-Introduction-to-Mod-Scripts) |
 
 You can follow the entire guide without an OpenAI key or a browser extension. You also don’t need to install Node.js, a database, or a code editor separately.
 
-## 1. Install and open Docker Desktop
+## Install on your computer
+
+### 1. Install and open Docker Desktop
 
 1. Download [Docker Desktop](https://docs.docker.com/get-docker/desktop/) for Windows or Mac. On a Mac, use **Apple menu → About This Mac** to see whether you have an Apple chip or an Intel processor.
 2. Run the installer, follow the prompts, and restart your computer if asked. If Windows asks about WSL 2, follow the [Docker Desktop Windows installation guide](https://docs.docker.com/desktop/setup/install/windows-install/).
 3. Open **Docker Desktop** from the Start menu on Windows or **Applications** on Mac. Wait for Docker to finish starting and leave it open.
 
-## 2. Open a command window in the PopQuiz folder
+### 2. Open a command window in the PopQuiz folder
 
 Choose your computer below. Leave this window open. The next steps tell you exactly what to paste into it.
 
@@ -28,11 +32,12 @@ Choose your computer below. Leave this window open. The next steps tell you exac
 
 To check the folder, type `dir` on Windows or `ls` on Mac and press **Enter** or **Return**. The list should include `docker-compose.yml`. If it doesn’t, open the folder that actually contains that file and repeat this step.
 
-## 3. Create your local settings
+### 3. Create your local settings
 
-Paste the block for your computer into the command window and press **Enter** or **Return**. It creates a file named `.env` and makes two random secrets. One protects the database. The other is a one-time **setup token** that the dashboard asks for when you create your first account. If `.env` already exists, the block keeps it and shows its existing setup token.
+Expand your operating system below, copy the command block into the command window, and press **Enter** or **Return**. It creates a file named `.env` and makes two random secrets. One protects the database. The other is a one-time **setup token** that the dashboard asks for when you create your first account. If `.env` already exists, the block keeps it and shows its existing setup token.
 
-### Windows PowerShell
+<details>
+<summary>Windows PowerShell</summary>
 
 ```powershell
 if (-not (Test-Path .env)) {
@@ -48,7 +53,10 @@ if (-not (Test-Path .env)) {
 (Get-Content .env | Where-Object { $_ -like 'SETUP_TOKEN=*' }) -replace '^SETUP_TOKEN=', ''
 ```
 
-### Mac Terminal
+</details>
+
+<details>
+<summary>Mac Terminal</summary>
 
 ```sh
 if [ ! -f .env ]; then
@@ -63,9 +71,12 @@ fi
 sed -n 's/^SETUP_TOKEN=//p' .env
 ```
 
-Copy the long string of letters and numbers that appears. That’s your setup token. Keep it private. If nothing appears, check that you’re in the PopQuiz folder and that the `.env` file has values after both `SETUP_TOKEN=` and `POSTGRES_PASSWORD=`.
+</details>
 
-## 4. Start PopQuiz and make your account
+> [!IMPORTANT]
+> Copy the long string printed by the command. That’s your private setup token. If nothing appears, check that you’re in the PopQuiz folder and that `.env` has values after both `SETUP_TOKEN=` and `POSTGRES_PASSWORD=`.
+
+### 4. Start PopQuiz and make your account
 
 1. Paste this command into the same window and press **Enter** or **Return**.
 
@@ -103,9 +114,12 @@ Want to try a ready-made quiz? Run `docker compose exec api npm run seed` in you
 3. Open the same campaign in the dashboard and go to **Session History**. Paste the lines into **Result transfer** and click **Import results**.
 4. Click **View results** to see the rankings or download the scores.
 
-## Optional. Install the Chrome extension
+## Optional Chrome extension
 
 The extension connects your PopQuiz dashboard to your Roll20 game through the GM's Chrome tab. With the connection working, you can start a published quiz from **Live Sessions** and sync scores back to the dashboard. Only the GM installs it. First finish steps 1–5 above so PopQuiz is running and `!quiz menu` works in your game.
+
+<details>
+<summary>Show Chrome installation and connection steps</summary>
 
 ### A. Get the extension folder
 
@@ -153,6 +167,8 @@ If it stays offline, check that Docker Desktop and PopQuiz are running, the game
 
 The extension was tested against a simulated Roll20 chat. Automatic chat synchronization still needs verification in a live Roll20 game. If the connection fails, you can still [send quiz commands manually](#6-run-your-first-quiz) and [import scores afterward](#7-save-the-results-on-your-computer).
 
+</details>
+
 ## Stop and reopen PopQuiz
 
 When you’re done, run `docker compose stop` from the PopQuiz folder. This stops the local dashboard and keeps your data. Next time, open Docker Desktop and run `docker compose up -d --wait` from that folder, then revisit [the dashboard](http://localhost:8080). Once a quiz has been imported, it can run inside Roll20 while the local dashboard is stopped.
@@ -172,5 +188,3 @@ When you’re done, run `docker compose stop` from the PopQuiz folder. This stop
 
 - **AI Quiz Generator** uses an optional OpenAI API key. See the [technical guide](docs/technical-guide.md#configuration) for configuration. Reference files can be plain text or Markdown.
 - For all chat commands, see the [Roll20 Mod reference](roll20/README.md). For backups, development, and shared hosting, see the [technical guide](docs/technical-guide.md).
-#   r o l l 2 0 - q u i z  
- 
