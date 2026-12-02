@@ -20,6 +20,8 @@ Indexes are one-based. The Mod validates the checksum, quiz IDs, sizes, answer s
 !quiz bridge <correlation> probe
 POPQUIZ1 PROBE <correlation> <sessionId-or-none> <sequence> <phase>
 !quiz bridge <correlation>
+!quiz bridge <correlation> handout
+POPQUIZ1 HANDOUT <correlation> <handoutId-or-none> <handout|hybrid|chat>
 !quiz bridge <correlation> history
 POPQUIZ1 HISTORY <correlation> <comma-separated-session-IDs>
 !quiz bridge <correlation> <historicSessionId>
@@ -29,10 +31,10 @@ POPQUIZ1 RESULT <correlation> <index> <count> <checksum> <data>
 POPQUIZ1 ACK <commandId> <ok-or-error>
 ```
 
-The Mod rejects guarded controls if a different session is running. Control verbs are `start`, `pause`, `resume`, `next`, `reveal`, `skip`, `stop`, `reset`, and `status`. Current and historic snapshots use the same chunk format as quiz transfers. A `RESULT` can use up to 999 chunks. The snapshot sequence increments in the Mod when state changes, and the backend ignores snapshots that are older than or equal to the latest stored session update. Receipts and final results are safe to retry. The bridge checks the latest snapshot on reconnect and retrieves recent completed results after outages. Individual answer choices are included in completed results only.
+The Mod rejects guarded controls if a different session is running. Control verbs are `start`, `pause`, `resume`, `next`, `reveal`, `skip`, `stop`, `reset`, `status`, `scores`, `handout-setup`, `handout-refresh`, and the three `mode-*` verbs. The dashboard’s `handout-open` and `handout-show` actions are handled in the GM browser after a correlated Mod reply. Current and historic snapshots use the same chunk format as quiz transfers. A `RESULT` can use up to 999 chunks. The snapshot sequence increments in the Mod when state changes, and the backend ignores snapshots that are older than or equal to the latest stored session update. Receipts and final results are safe to retry. The bridge checks the latest snapshot on reconnect and retrieves recent completed results after outages. Individual answer choices are included in completed results only.
 
 ## Browser behavior
 
 The content script runs on the Roll20 editor URL. It never uses Roll20 cookies, password fields, or undocumented Roll20 application objects. The adapter checks for a visible, empty chat composer and sends only predefined PopQuiz commands by clicking the chat send control. It watches new text in candidate whisper messages and correlates responses. The extension service worker sends validated messages to the PopQuiz backend using a server token bound to the Roll20 game ID. Tokens are revocable and scoped to one campaign. The worker uses one server origin and rejects redirects.
 
-This is a best-effort adapter for the browser DOM. The Playwright fixture exercises chat submission, correlated replies, network failure, backoff, and synchronization. An eligible live game is needed to validate selectors, Roll20's actual handling of DOM-dispatched clicks, whisper markup, large chat transfers, and player button rendering. Manual transfer uses the same Mod protocol.
+This is a best-effort adapter for the browser DOM. The bridge attempts the native Journal open and Show to Players controls only on dashboard starts or explicit requests. It leaves native confirmation dialogs to the GM and does not reopen handouts on every update. If open player windows become stale, players reopen the entry from the Journal. The Playwright fixture exercises chat submission, correlated replies, network failure, backoff, and synchronization. An eligible live game is needed to validate selectors, Roll20's actual handling of DOM-dispatched clicks, whisper markup, large chat transfers, and player button rendering. Manual transfer uses the same Mod protocol.

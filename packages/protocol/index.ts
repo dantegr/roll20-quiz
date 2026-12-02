@@ -2,7 +2,7 @@ import { z } from "zod";
 import { identifier } from "../schemas/index";
 
 export const protocolVersion = 1;
-export const actions = ["start", "pause", "resume", "next", "reveal", "skip", "stop", "reset", "status"] as const;
+export const actions = ["start", "pause", "resume", "next", "reveal", "skip", "stop", "reset", "status", "scores", "handout-setup", "handout-refresh", "handout-open", "handout-show", "mode-handout", "mode-hybrid", "mode-chat"] as const;
 export const controlSchema = z.strictObject({ action: z.enum(actions), quizId: identifier.optional() })
   .refine(c => c.action === "start" ? Boolean(c.quizId) : !c.quizId);
 export type Control = z.infer<typeof controlSchema>;

@@ -6,3 +6,5 @@ form,label{display:grid;gap:6px}form{gap:12px}
 input,button{font:inherit;border:1px solid #625075;border-radius:6px;padding:7px;background:#241a34;color:#fff}
 button{color:#1b102a;background:#b58af6;font-weight:650;cursor:pointer}
 p{margin:0;line-height:1.5;color:#d4c2ed}
+
+.handout-controls{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:12px}.handout-controls p{grid-column:1/-1}

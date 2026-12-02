@@ -20,6 +20,7 @@ function read() {
 beforeEach(() => {
   vi.useFakeTimers(); vi.setSystemTime(new Date("2026-12-02T18:00:00Z"));
   game = sandbox();
+  game.send("!quiz mode chat");
 });
 afterEach(() => { game.dispose(); vi.useRealTimers(); });
 
@@ -35,7 +36,7 @@ describe("Roll20 Mod", () => {
     const links = game.answerLinks();
     expect(links).toHaveLength(4);
     game.send(links[0], "aster");
-    expect(game.output.at(-1)?.input).toBe('/w "Aster" Answer A locked.');
+    expect(game.output.at(-1)?.input).toBe('/w "Aster" Your answer A — d20 has been submitted.');
     game.send(links[1], "aster");
     expect(game.output.at(-1)?.input).toContain("already locked");
     game.send(links[2] + " aster", "mira");

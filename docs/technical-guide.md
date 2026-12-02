@@ -2,7 +2,7 @@
 
 For a first installation on Windows or Mac, follow the [step-by-step setup guide](../README.md).
 
-PopQuiz is a self-hosted quiz dashboard and an unofficial Roll20 companion. A GM builds and publishes quizzes in the dashboard and runs them as interactive A–D cards in Roll20 chat. Roll20 owns the timer, player identity, accepted answers, reveal, and scoring. Players use the existing Roll20 client.
+PopQuiz is a self-hosted quiz dashboard and an unofficial Roll20 companion. A GM builds and publishes quizzes in the dashboard and runs them as interactive A–D prompts in a shared Roll20 Journal handout. Hybrid and chat modes can also publish A–D cards in chat. Roll20 owns the timer, player identity, accepted answers, reveal, and scoring. Players use the existing Roll20 client.
 
 The manual workflow works with no OpenAI key or browser extension. Imported quizzes continue to run in Roll20 when the dashboard or network bridge is unavailable.
 
@@ -69,7 +69,7 @@ Open the game's **Mod Scripts** editor from the Roll20 game details page and sav
 
 1. In the dashboard open **Quizzes → Roll20 import** and select **Copy commands**.
 2. Paste the commands into Roll20 Text Chat as a GM. Send each line individually if the client doesn't process a multiline paste. The final `!quiz import commit …` verifies the transfer and posts a GM-only receipt.
-3. Enter `!quiz list` and click the quiz title. Players click their answer in chat. GMs can use `!quiz menu` for reveal, next, pause, resume, scores, and stop.
+3. Enter `!quiz list` and click the quiz title. Players open **PopQuiz — Live Quiz** from the Journal and click their answer. The GM can use **Show to Players** in the handout window. GMs can use `!quiz menu` for reveal, next, pause, resume, scores, and stop.
 4. After the session, send `!quiz export` and copy all `POPQUIZ1 RESULT` lines including the encoded content. Paste them into **Session History → Import Roll20 results**. The download buttons in Session History export JSON or spreadsheet-safe CSV. Retrying an import is idempotent.
 
 ### Optional browser bridge
@@ -80,7 +80,11 @@ Open the game's **Mod Scripts** editor from the Roll20 game details page and sav
 4. Open the linked game as GM with chat visible and an empty composer. The bridge checks for a Mod response before reporting online. Start a published quiz from **Live Sessions** and look for the command acknowledgment.
 5. For Firefox testing, load `apps/browser-extension/dist/firefox/manifest.json` as a temporary extension from `about:debugging`. The Firefox bundle is provided for compatibility testing.
 
-Roll20 documents the Mod chat API and command buttons. The browser bridge uses the visible chat composer and chat log through a DOM adapter. Its selectors, event dispatch, whisper detection, and current VTT URL pattern were exercised with a browser fixture. They still require verification in an eligible live Roll20 game. If the popup reports that the composer, chat log, or Mod reply is unavailable, use manual transfer. See the [Roll20 Mod chat API](https://help.roll20.net/hc/en-us/articles/360037256754-Mod-Scripts-Chat) and [protocol notes](protocol.md).
+Roll20 documents the Mod chat API and command buttons. The browser bridge uses the visible chat composer and chat log through a DOM adapter. Its chat and Journal selectors, event dispatch, whisper detection, and VTT URL parsing were exercised with a browser fixture. On a dashboard start, the bridge requests the Mod-owned handout ID and attempts Roll20’s native Show to Players control. If Roll20 opens a confirmation dialog, the GM confirms it. Live handout link sanitization, open-window note refresh, and Show to Players still require verification in an eligible Roll20 game. If an open handout shows old content, have players close and reopen it from the Journal. If the popup reports that the composer, chat log, or Mod reply is unavailable, use manual transfer. See the [Roll20 Mod chat API](https://help.roll20.net/hc/en-us/articles/360037256754-Mod-Scripts-Chat) and [protocol notes](protocol.md).
+
+### Presentation and timers
+
+Select handout, hybrid, or chat from **Live Sessions** when the bridge is online or use `!quiz mode handout`, `!quiz mode hybrid`, or `!quiz mode chat` in Roll20. Players use the existing Roll20 client in each mode. The handout displays the time limit while Roll20's Mod script enforces the deadline. Scoring and rewards settings let you require a manual reveal after timeout, reveal when all connected eligible participants answer, or send a near-deadline chat reminder. Automatic progression runs after the reveal.
 
 ### Scoring
 

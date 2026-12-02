@@ -17,6 +17,7 @@ export const settingsSchema = z.strictObject({
   minPercent: z.number().int().min(0).max(100), maxPercent: z.number().int().min(0).max(200),
   streakBonus: z.number().int().min(0).max(10000),
   participation: z.number().int().min(0).max(10000), autoAdvance: z.boolean(),
+  revealOnTimeout: z.boolean().optional(), revealWhenAllAnswered: z.boolean().optional(), countdownNotice: z.boolean().optional(),
   showScores: z.boolean(), xp: z.number().int().min(0).max(100000),
   gold: z.number().int().min(0).max(100000), reward: z.string().max(250),
   teams: z.array(z.strictObject({ playerId: identifier, name: line(60) })).max(100),
@@ -40,7 +41,7 @@ export const scoreSchema = z.strictObject({
 });
 export const snapshotSchema = z.strictObject({
   id: identifier, quizId: identifier, title: line(120), sequence: z.number().int().min(1).max(2147483647),
-  phase: z.enum(["open", "paused", "revealed", "completed"]), index: z.number().int().nonnegative(),
+  phase: z.enum(["open", "paused", "closed", "revealed", "completed"]), index: z.number().int().nonnegative(),
   total: z.number().int().min(1).max(40), deadline: z.number().int().nonnegative(),
   remaining: z.number().int().nonnegative(), connected: z.number().int().nonnegative(),
   onlinePlayers: z.array(z.strictObject({ id: identifier, name: line(160) })).max(100).optional(),
@@ -52,7 +53,7 @@ export const snapshotSchema = z.strictObject({
   answers: z.array(z.strictObject({ playerId: identifier, questionId: identifier,
     choice: z.enum(letters), at: z.number().int().min(1).max(253402300799999), elapsedMs: z.number().int().min(0).max(600000),
   })).max(4000).optional(),
-}).refine(s => s.index < s.total && ((s.phase === "open" || s.phase === "paused") ? s.correct === null && s.distribution === null : true)
+}).refine(s => s.index < s.total && ((["open","paused","closed"].includes(s.phase)) ? s.correct === null && s.distribution === null : true)
   && (s.phase === "completed" ? s.endedAt >= s.startedAt : s.endedAt === 0)
   && (s.phase === "completed" || s.answers === undefined)
   && new Set(s.scores.map(p => p.id)).size === s.scores.length);

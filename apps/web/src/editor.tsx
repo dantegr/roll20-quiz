@@ -24,6 +24,9 @@ export function Rules({ value, update }: { value: Quiz["settings"]; update: (val
     {numbers.map(([key,label]) => <Field key={key} label={label}><input type="number" min={0} value={value[key]} onChange={e => update({ ...value, [key]: Number(e.target.value) })}/></Field>)}
     <Field label="Custom reward"><input value={value.reward} maxLength={250} onChange={e => update({ ...value, reward: e.target.value })}/></Field>
     <Field label="Progress automatically"><input type="checkbox" checked={value.autoAdvance} onChange={e => update({ ...value, autoAdvance: e.target.checked })}/></Field>
+    <Field label="Reveal when time runs out"><input type="checkbox" checked={value.revealOnTimeout !== false} onChange={e => update({ ...value, revealOnTimeout: e.target.checked })}/></Field>
+    <Field label="Reveal when all connected participants answer"><input type="checkbox" checked={value.revealWhenAllAnswered ?? false} onChange={e => update({ ...value, revealWhenAllAnswered: e.target.checked })}/></Field>
+    <Field label="Notify players in chat near the deadline"><input type="checkbox" checked={value.countdownNotice ?? false} onChange={e => update({ ...value, countdownNotice: e.target.checked })}/></Field>
     <Field label="Show scores after reveal"><input type="checkbox" checked={value.showScores} onChange={e => update({ ...value, showScores: e.target.checked })}/></Field>
     <div className="wide stack"><strong>Team assignments</strong>
       {value.teams.map((team,i) => <div key={i} className="actions">

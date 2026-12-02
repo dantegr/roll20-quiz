@@ -1,6 +1,6 @@
 # PopQuiz for Roll20
 
-Build quizzes on your computer, then run them in Roll20. Players click **A**, **B**, **C**, or **D** in regular Roll20 chat. Only the Game Master (GM) needs to set anything up.
+Build quizzes on your computer, then run them in Roll20. Players open **PopQuiz — Live Quiz** in the Roll20 Journal and click **A**, **B**, **C**, or **D** in the native handout. Only the Game Master (GM) needs to set anything up.
 
 [Requirements](#what-you-need) · [Install on your computer](#install-on-your-computer) · [Set up Roll20](#5-install-popquiz-in-your-roll20-game) · [Run a quiz](#6-run-your-first-quiz) · [Chrome extension](#optional-chrome-extension) · [Troubleshooting](#if-you-get-stuck)
 
@@ -90,11 +90,13 @@ sed -n 's/^SETUP_TOKEN=//p' .env
 
 ## 5. Install PopQuiz in your Roll20 game
 
+If PopQuiz is already installed, run `docker compose up -d --build --wait` from the updated project folder. Use the newly downloaded script to replace the contents of your existing Roll20 Mod script and save it. If you use the Chrome bridge, rebuild it using the extension steps below, click its reload button in `chrome://extensions`, and reload your Roll20 game tab.
+
 1. In the PopQuiz dashboard, open **Roll20 Integration** and click **Download PopQuiz.js**.
 2. Open the downloaded file **as text**. On Windows, right-click it and choose **Open with → Notepad**. On Mac, use **Open with → TextEdit**. Select everything in the file and copy it with **Ctrl+A**, then **Ctrl+C** on Windows, or **Command+A**, then **Command+C** on Mac.
 3. In a separate browser tab, open your game’s details page on Roll20. Choose **Settings → Mod Scripts → New Script**. [Roll20’s script installation instructions](https://help.roll20.net/hc/en-us/articles/360037256714-Introduction-to-Mod-Scripts)
 4. Name the script `PopQuiz.js`, paste the copied text into the large editor, and click the save button. Keep this script in each Roll20 game where you want to run PopQuiz.
-5. Launch the game as GM. Open **Text Chat**, type `!quiz menu`, and press **Enter**. A private **PopQuiz GM controls** panel should appear in chat.
+5. Launch the game as GM. Open **Text Chat**, type `!quiz menu`, and press **Enter**. A private **PopQuiz GM controls** panel should appear in chat. The script creates **PopQuiz — Live Quiz** in the Journal. If it is missing, send `!quiz handout setup` as GM.
 
 ## 6. Run your first quiz
 
@@ -102,8 +104,8 @@ sed -n 's/^SETUP_TOKEN=//p' .env
 2. Write a question and fill in all four answers. For a quick test, use “How many sides does a d20 have?” with **A = 20**, **B = 12**, **C = 10**, and **D = 8**. Choose **A** under **Correct answer**.
 3. Click **Save and publish**, then **Back to quizzes**. On your quiz, click **Roll20 import → Copy commands**.
 4. Go to Roll20 Text Chat as GM and send the copied commands in order. **For the first run, copy and send one line at a time** from the import box. Send the line containing `import commit` last. Wait for the **IMPORTED** message.
-5. Type `!quiz list` in Roll20 chat and click your quiz’s title. Your players can click their answers directly on the question card.
-6. Use **Reveal** to show the answer, **Next** to move on, or **Stop** to finish and show the final rankings. Send `!quiz menu` again any time you need the buttons.
+5. Type `!quiz list` in Roll20 chat and click your quiz’s title. Open **PopQuiz — Live Quiz** from the **Journal** and click **Show to Players**, or ask players to open it from their own Journals. Players click their answer in the handout and receive a private confirmation.
+6. Use **Reveal** to show the answer, **Next** to move on, or **Stop** to finish and show the final rankings. Send `!quiz menu` again any time you need the controls. If a handout shows an older question, close it and reopen it from the Journal.
 
 Want to try a ready-made quiz? Run `docker compose exec api npm run seed` in your command window. Reload the dashboard, choose **The Arcane Archives (demo)** from the campaign menu, and start at step 3 with any of its published quizzes.
 
@@ -161,11 +163,11 @@ In your PopQuiz project folder, open **apps → browser-extension → dist**. If
 
 ### D. Check that it works
 
-Open the extension popup and look for **Connected · Roll20 chat synchronized**. In the PopQuiz dashboard, go to **Live Sessions**, look for **Bridge online**, select a published quiz, and click **Start quiz**. The first question should appear in Roll20 chat.
+Open the extension popup and look for **Connected · Roll20 chat synchronized**. In the PopQuiz dashboard, go to **Live Sessions**, look for **Bridge online**, select a published quiz, and click **Start quiz**. The first question is written to the handout. The extension attempts to click Roll20’s **Show to Players** button. Confirm in Roll20 if prompted.
 
 If it stays offline, check that Docker Desktop and PopQuiz are running, the game number and server address are correct, and `!quiz menu` still works when sent by you as GM. If you lost or exposed the integration token, revoke it in **Roll20 Integration**, issue a new one, and save it in the extension.
 
-The extension was tested against a simulated Roll20 chat. Automatic chat synchronization still needs verification in a live Roll20 game. If the connection fails, you can still [send quiz commands manually](#6-run-your-first-quiz) and [import scores afterward](#7-save-the-results-on-your-computer).
+The extension was tested against a simulated Roll20 chat. Automatic chat synchronization still needs verification in a live Roll20 game. If the extension cannot open the handout, open it from the Journal and click **Show to Players** yourself. Players can reopen it from the Journal at any time. You can still [send quiz commands manually](#6-run-your-first-quiz) and [import scores afterward](#7-save-the-results-on-your-computer).
 
 </details>
 
@@ -182,6 +184,8 @@ When you’re done, run `docker compose stop` from the PopQuiz folder. This stop
 | The dashboard page won’t open | Wait for the startup command to finish. Run `docker compose ps` in the same folder to see whether the services are running. |
 | There is no **Mod Scripts** option in Roll20 | Open the game’s details page and check the game creator’s subscription and your access to the game. |
 | `!quiz menu` does nothing | Confirm that you joined as GM and saved the full script. If Roll20 chat is set to “talk to myself,” enter `/talktomyself off` and try again. |
+| The handout shows an older question | Close and reopen it from the Journal. As GM, send `!quiz handout refresh` to rewrite the current content, then use **Show to Players** if needed. |
+| Answer buttons in the handout do not work | As GM, send `!quiz mode hybrid` to add answer buttons in chat or `!quiz mode chat` to use chat only. Send `!quiz mode handout` to go back to handout mode. |
 | Import reports missing chunks or a checksum error | Copy a fresh command list from the dashboard. Send each line intact, in order, and send the commit line last. |
 
 ## Optional features and reference

@@ -789,6 +789,15 @@
                       "autoAdvance": {
                         "type": "boolean"
                       },
+                      "revealOnTimeout": {
+                        "type": "boolean"
+                      },
+                      "revealWhenAllAnswered": {
+                        "type": "boolean"
+                      },
+                      "countdownNotice": {
+                        "type": "boolean"
+                      },
                       "showScores": {
                         "type": "boolean"
                       },
@@ -1102,6 +1111,15 @@
                         "maximum": 10000
                       },
                       "autoAdvance": {
+                        "type": "boolean"
+                      },
+                      "revealOnTimeout": {
+                        "type": "boolean"
+                      },
+                      "revealWhenAllAnswered": {
+                        "type": "boolean"
+                      },
+                      "countdownNotice": {
                         "type": "boolean"
                       },
                       "showScores": {
@@ -1544,6 +1562,7 @@
                         "enum": [
                           "open",
                           "paused",
+                          "closed",
                           "revealed",
                           "completed"
                         ]
@@ -2028,6 +2047,15 @@
                     "autoAdvance": {
                       "type": "boolean"
                     },
+                    "revealOnTimeout": {
+                      "type": "boolean"
+                    },
+                    "revealWhenAllAnswered": {
+                      "type": "boolean"
+                    },
+                    "countdownNotice": {
+                      "type": "boolean"
+                    },
                     "showScores": {
                       "type": "boolean"
                     },
@@ -2162,6 +2190,15 @@
                     "maximum": 10000
                   },
                   "autoAdvance": {
+                    "type": "boolean"
+                  },
+                  "revealOnTimeout": {
+                    "type": "boolean"
+                  },
+                  "revealWhenAllAnswered": {
+                    "type": "boolean"
+                  },
+                  "countdownNotice": {
                     "type": "boolean"
                   },
                   "showScores": {
@@ -2467,7 +2504,15 @@
                       "skip",
                       "stop",
                       "reset",
-                      "status"
+                      "status",
+                      "scores",
+                      "handout-setup",
+                      "handout-refresh",
+                      "handout-open",
+                      "handout-show",
+                      "mode-handout",
+                      "mode-hybrid",
+                      "mode-chat"
                     ]
                   },
                   "quizId": {
@@ -2819,7 +2864,15 @@
                               "skip",
                               "stop",
                               "reset",
-                              "status"
+                              "status",
+                              "scores",
+                              "handout-setup",
+                              "handout-refresh",
+                              "handout-open",
+                              "handout-show",
+                              "mode-handout",
+                              "mode-hybrid",
+                              "mode-chat"
                             ]
                           },
                           "quizId": {
@@ -2969,6 +3022,15 @@
                           "maximum": 10000
                         },
                         "autoAdvance": {
+                          "type": "boolean"
+                        },
+                        "revealOnTimeout": {
+                          "type": "boolean"
+                        },
+                        "revealWhenAllAnswered": {
+                          "type": "boolean"
+                        },
+                        "countdownNotice": {
                           "type": "boolean"
                         },
                         "showScores": {
@@ -3303,6 +3365,7 @@
                     "enum": [
                       "open",
                       "paused",
+                      "closed",
                       "revealed",
                       "completed"
                     ]

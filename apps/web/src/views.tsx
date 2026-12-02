@@ -141,6 +141,12 @@ export function Live({ session, integration, clock, quizzes, control, busy }: {
         <Button key={action} variant="secondary" disabled={!connected || ((!session) && action !== "reset") || busy} onClick={() => {
           if (action !== "reset" || confirm("Reset the current Roll20 session?")) control({ action });
         }}>{label}</Button>)}</div>
+      <div className="actions">{([["handout-setup","Create handout"],["handout-open","Open handout"],["handout-show","Show handout to players"],["handout-refresh","Refresh handout"],["scores","Display leaderboard"]] as const).map(([action,label]) =>
+        <Button key={action} variant="secondary" disabled={!connected || busy} onClick={() => control({ action })}>{label}</Button>)}</div>
+      <div className="actions">{([["mode-handout","Handout mode"],["mode-hybrid","Hybrid mode"],["mode-chat","Chat mode"]] as const).map(([action,label]) =>
+        <Button key={action} variant="ghost" disabled={!connected || busy} onClick={() => control({ action })}>{label}</Button>)}</div>
+      {integration?.commands[0]?.status === "error" && ["handout-open","handout-show"].includes(integration.commands[0].payload.action) &&
+        <p className="notice">Open PopQuiz — Live Quiz from the Roll20 Journal and use Show to Players there.</p>}
       {integration?.commands[0] && <small className="muted">Last command · {integration.commands[0].payload.action} · {integration.commands[0].status}</small>}
       {!connected && <p className="muted">Use <code>!quiz menu</code> in Roll20 when the bridge is offline.</p>}
     </section>
